@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOVEWISE</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar">
+    <span>MOVEWISE • Prototipo académico</span>
+    <div class="a11y">
+      <button class="mini" onclick="changeFont()" aria-label="Cambiar tamaño de texto">A+</button>
+      <button class="mini" onclick="toggleContrast()" aria-label="Cambiar contraste">◐</button>
+    </div>
+  </div>
+  <div class="app">
+    <section id="home">
+      <div class="brand"><div class="logo">MW</div><div><h1>MOVEWISE</h1><p class="sub">Piensa, regula y decide antes de actuar.</p></div></div>
+      <div class="hero">
+        <div class="eyebrow">Experiencia neuroeducativa</div>
+        <h2>Actividad física y alimentación con criterio</h2>
+        <p class="sub">La app no te dice qué pensar. Te guía para comparar tu reacción inicial con una decisión final más reflexiva y fundamentada.</p>
+      </div>
+      <div class="card">
+        <h3>1. Elige una ruta</h3>
+        <div class="grid2 section-gap">
+          <div class="route" onclick="chooseRoute('activa')"><span class="icon">🏃</span><strong>MOVEWISE Activa</strong><small>Rutinas, retos, entrenamientos y ejercicio.</small></div>
+          <div class="route" onclick="chooseRoute('nutre')"><span class="icon">🥗</span><strong>MOVEWISE Nutre</strong><small>Alimentación, dietas virales y bienestar.</small></div>
+        </div>
+      </div>
+      <div class="footer-note">MOVEWISE tiene una finalidad educativa. No ofrece diagnósticos, dietas personalizadas ni prescripciones de ejercicio.</div>
+    </section>
+
+    <section id="casePicker" class="hidden">
+      <div class="topbar"><div><div class="eyebrow" id="pickerEyebrow"></div><h2>Selecciona un caso</h2></div><div class="small-link" onclick="goHome()">Inicio</div></div>
+      <p class="sub">Puedes trabajar con un caso preparado o crear uno nuevo para usar en clase.</p>
+      <div id="caseList" class="case-list section-gap"></div>
+      <div class="teacher-box">
+        <h3>✍️ Caso del docente</h3>
+        <p class="sub">Pega un contenido nuevo de redes sociales o una respuesta de IA.</p>
+        <label class="field" for="customTitle">Título breve</label><input id="customTitle" type="text" placeholder="Ej.: Reto viral de 7 días">
+        <label class="field" for="customText">Contenido o afirmación</label><textarea id="customText" placeholder="Escribe o pega aquí el contenido que se analizará..."></textarea>
+        <label class="field" for="customSource">Fuente o contexto (opcional)</label><input id="customSource" type="text" placeholder="Ej.: TikTok, Instagram, chatbot de IA...">
+        <button class="section-gap" onclick="startCustomCase()">Analizar este caso</button>
+      </div>
+    </section>
+
+    <section id="flow" class="hidden">
+      <div class="topbar"><div class="brand" style="margin:0;gap:9px"><div class="logo" style="width:39px;height:39px;font-size:.82rem">MW</div><div><h2 id="routeTitle">MOVEWISE</h2><p class="sub" id="caseTitle"></p></div></div><div class="small-link" onclick="backToCases()">Casos</div></div>
+      <div class="progress-note no-print"><span id="progressText">Vas construyendo tu decisión</span><span id="progressCount">Paso 1 de 6</span></div>
+      <div class="progress-track no-print"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="stepper no-print">
+        <div class="step active" id="st0">ANTES</div><div class="step" id="st1">PERCIBO</div><div class="step" id="st2">ANALIZO</div><div class="step" id="st3">REGULO</div><div class="step" id="st4">ACTÚO</div><div class="step" id="st5">REFLEXIÓN</div>
+      </div>
+      <div class="social-post">
+        <div class="social-head"><div class="avatar" id="caseAvatar">📱</div><div class="social-user"><strong id="caseAuthor">Cuenta digital</strong><div class="social-meta" id="caseMeta">Contenido simulado</div></div><span class="platform-badge" id="casePlatform">RED</span></div>
+        <div class="social-body"><div class="post-title" id="casePromptTitle"></div><div class="post-copy" id="caseBox"></div><div id="caseSource" class="case-source"></div></div>
+        <div class="social-stats"><span id="caseLikes">♡ 12.4 K</span><span>💬 286</span><span>↗ Compartir</span></div>
+      </div>
+
+      <div id="preStep" class="card">
+        <div class="eyebrow">Punto de partida</div>
+        <h3>Antes de analizar, ¿qué harías?</h3>
+        <p class="sub">Registra tu primera reacción. No hay respuesta correcta todavía.</p>
+        <div class="decision section-gap">
+          <label class="choice"><input type="radio" name="initialDecision" value="Aceptar"><span><strong>Aceptar</strong><br><small>Lo seguiría o lo probaría.</small></span></label>
+          <label class="choice"><input type="radio" name="initialDecision" value="Adaptar"><span><strong>Adaptar</strong><br><small>Lo usaría, pero con cambios.</small></span></label>
+          <label class="choice"><input type="radio" name="initialDecision" value="Investigar más"><span><strong>Investigar más</strong><br><small>Necesito comprobarlo antes.</small></span></label>
+          <label class="choice"><input type="radio" name="initialDecision" value="Descartar"><span><strong>Descartar</strong><br><small>No lo seguiría.</small></span></label>
+          <label class="choice"><input type="radio" name="initialDecision" value="Necesito ayuda"><span><strong>No estoy seguro / necesito ayuda</strong><br><small>Preferiría pedir orientación antes de decidir.</small></span></label>
+        </div>
+        <div class="range-wrap">
+          <div class="range-head"><span>¿Qué tan seguro estás?</span><span id="initialConfidenceValue">3/5</span></div>
+          <input type="range" id="initialConfidence" min="1" max="5" value="3" oninput="syncRange('initial')">
+          <div class="range-labels"><span>Poco seguro</span><span>Muy seguro</span></div>
+        </div>
+        <label class="field" for="initialReason">¿Qué fue lo primero que te hizo pensar eso?</label>
+        <textarea id="initialReason" placeholder="Explica brevemente tu reacción inicial..."></textarea>
+        <button class="section-gap" onclick="validatePre()">Comenzar P.A.R.A.</button>
+      </div>
+
+      <div id="step1" class="card hidden">
+        <div class="eyebrow">P • Percibo</div>
+        <h3>¿Qué emoción o reacción me produce?</h3>
+        <p class="sub">Reconocer lo que sientes ayuda a separar la emoción de la decisión.</p>
+        <div class="emotion-grid section-gap" id="emotionChips">
+          <label class="emotion-option"><input type="checkbox" class="emotion-check" value="Curiosidad"><span>Curiosidad</span></label>
+          <label class="emotion-option"><input type="checkbox" class="emotion-check" value="Entusiasmo"><span>Entusiasmo</span></label>
+          <label class="emotion-option"><input type="checkbox" class="emotion-check" value="Motivación"><span>Motivación</span></label>
+          <label class="emotion-option"><input type="checkbox" class="emotion-check" value="Duda"><span>Duda</span></label>
+          <label class="emotion-option"><input type="checkbox" class="emotion-check" value="Presión"><span>Presión</span></label>
+          <label class="emotion-option"><input type="checkbox" class="emotion-check" value="Inseguridad"><span>Inseguridad</span></label>
+          <label class="emotion-option"><input type="checkbox" class="emotion-check" value="Ansiedad"><span>Ansiedad</span></label>
+          <label class="emotion-option"><input type="checkbox" class="emotion-check" value="Confianza"><span>Confianza</span></label>
+          <label class="emotion-option"><input type="checkbox" class="emotion-check" value="Frustración"><span>Frustración</span></label>
+        </div>
+        <label class="field" for="emotionWhy">¿Qué parte del contenido provocó esa reacción?</label>
+        <textarea id="emotionWhy" placeholder="Puede ser una promesa, una imagen, una comparación, una palabra..."></textarea>
+        <div class="row section-gap"><button class="btn-secondary" onclick="showStage(0)">Atrás</button><button onclick="validateStep1()">Continuar</button></div>
+      </div>
+
+      <div id="step2" class="card hidden">
+        <div class="eyebrow">A • Analizo</div>
+        <h3>¿Qué sé y qué necesito comprobar?</h3>
+        <div class="options section-gap" id="analysisOptions"></div>
+        <label class="field" for="priorKnowledge">Lo que ya sé por Educación Física, alimentación o bienestar</label>
+        <textarea id="priorKnowledge" placeholder="¿Qué conocimiento previo puedes usar para analizar este caso?"></textarea>
+        <label class="field" for="missingEvidence">Lo que todavía necesito verificar</label>
+        <textarea id="missingEvidence" placeholder="¿Qué dato, evidencia o información te falta?"></textarea>
+        <div class="row section-gap"><button class="btn-secondary" onclick="showStage(1)">Atrás</button><button onclick="validateStep2()">Continuar</button></div>
+      </div>
+
+      <div id="step3" class="card hidden">
+        <div class="eyebrow">R • Regulo</div>
+        <h3>¿Qué puede estar influyendo en mi decisión?</h3>
+        <p class="sub">Marca lo que podría estar afectando tu criterio y explica cómo lo manejarías.</p>
+        <div id="alertPanel" class="signals hidden"><h3>⚠️ Señales de alerta para reconsiderar</h3><p class="sub">Estas pistas aparecen después de tu análisis para que puedas contrastarlas con lo que tú detectaste.</p><div id="alertList" class="section-gap"></div></div>
+        <div class="options section-gap">
+          <label class="choice"><input type="checkbox" class="influence" value="Comparación o apariencia"><span>Comparación social o apariencia.</span></label>
+          <label class="choice"><input type="checkbox" class="influence" value="Resultados rápidos"><span>Promesa de resultados rápidos o fáciles.</span></label>
+          <label class="choice"><input type="checkbox" class="influence" value="Popularidad"><span>Muchos likes, seguidores o popularidad.</span></label>
+          <label class="choice"><input type="checkbox" class="influence" value="Autoridad de IA"><span>Parece confiable solo porque lo dijo una IA.</span></label>
+          <label class="choice"><input type="checkbox" class="influence" value="Presión de pares"><span>Presión de amigos, equipo o grupo.</span></label>
+        </div>
+        <label class="field" for="regulationPlan">¿Qué harás para que esa influencia no decida por ti?</label>
+        <textarea id="regulationPlan" placeholder="Describe la pausa o estrategia que usarías antes de actuar..."></textarea>
+        <div class="row section-gap"><button class="btn-secondary" onclick="showStage(2)">Atrás</button><button onclick="validateStep3()">Continuar</button></div>
+      </div>
+
+      <div id="step4" class="card hidden">
+        <div class="eyebrow">A • Actúo</div>
+        <h3>Después de P.A.R.A., ¿qué decides?</h3>
+        <div class="decision section-gap">
+          <label class="choice"><input type="radio" name="finalDecision" value="Aceptar"><span><strong>Aceptar</strong><br><small>La información parece pertinente y razonablemente fundamentada.</small></span></label>
+          <label class="choice"><input type="radio" name="finalDecision" value="Adaptar"><span><strong>Adaptar</strong><br><small>Puede servir, pero requiere ajustes según la persona o el contexto.</small></span></label>
+          <label class="choice"><input type="radio" name="finalDecision" value="Investigar más"><span><strong>Investigar más</strong><br><small>No tengo elementos suficientes para decidir todavía.</small></span></label>
+          <label class="choice"><input type="radio" name="finalDecision" value="Descartar"><span><strong>Descartar</strong><br><small>Presenta señales de alerta o no resulta adecuada.</small></span></label>
+          <label class="choice"><input type="radio" name="finalDecision" value="Necesito ayuda"><span><strong>No estoy seguro / necesito ayuda</strong><br><small>Reconozco que necesito orientación antes de actuar.</small></span></label>
+        </div>
+        <div class="range-wrap">
+          <div class="range-head"><span>¿Qué tan seguro estás ahora?</span><span id="finalConfidenceValue">3/5</span></div>
+          <input type="range" id="finalConfidence" min="1" max="5" value="3" oninput="syncRange('final')">
+          <div class="range-labels"><span>Poco seguro</span><span>Muy seguro</span></div>
+        </div>
+        <label class="field" for="finalWhy">Justifica tu decisión final</label><textarea id="finalWhy" placeholder="¿Qué elementos de tu análisis te llevaron a esta decisión?"></textarea>
+        <label class="field" for="changeMind">¿Qué tendría que cambiar, demostrarse o verificarse para que cambiaras tu decisión?</label><textarea id="changeMind" placeholder="Explica qué nueva evidencia podría hacerte reconsiderar..."></textarea>
+        <label class="field" for="transferAnswer">Si mañana ves otro contenido diferente con una promesa parecida, ¿qué revisarías primero y por qué?</label><textarea id="transferAnswer" placeholder="Esta pregunta muestra si puedes transferir lo aprendido a una situación nueva..."></textarea>
+        <div class="row section-gap"><button class="btn-secondary" onclick="showStage(3)">Atrás</button><button onclick="validateFinal()">Continuar al cierre</button></div>
+      </div>
+
+      <div id="step5" class="card hidden">
+        <div class="eyebrow">Cierre • Acción y metacognición</div>
+        <h3>¿Qué haría ahora en una situación real?</h3>
+        <p class="sub">Elige tu próximo paso. Pensar críticamente también significa saber cuándo detenerse y pedir apoyo.</p>
+        <div class="action-grid section-gap">
+          <label class="choice"><input type="radio" name="nextAction" value="Consultar al docente"><span><strong>Consultar al docente</strong><br><small>Pedir orientación antes de actuar.</small></span></label>
+          <label class="choice"><input type="radio" name="nextAction" value="Buscar otra fuente"><span><strong>Buscar otra fuente confiable</strong><br><small>Contrastar la afirmación con información adicional.</small></span></label>
+          <label class="choice"><input type="radio" name="nextAction" value="Comparar información"><span><strong>Comparar información</strong><br><small>Revisar si otras fuentes coinciden o contradicen el contenido.</small></span></label>
+          <label class="choice"><input type="radio" name="nextAction" value="Adaptar con orientación"><span><strong>Adaptar con orientación</strong><br><small>Modificar la propuesta según la persona, el contexto y lo aprendido.</small></span></label>
+          <label class="choice"><input type="radio" name="nextAction" value="No realizarla por ahora"><span><strong>No realizarla por ahora</strong><br><small>Posponer la acción hasta contar con mejores fundamentos.</small></span></label>
+        </div>
+        <label class="field" for="nextActionWhy">¿Por qué ese sería tu próximo paso?</label><textarea id="nextActionWhy" placeholder="Explica por qué esa acción es coherente con tu análisis..."></textarea>
+        <div class="meta-box"><h3>Mi cierre metacognitivo</h3>
+          <label class="field" for="metaLearned">¿Qué aprendí al analizar este caso?</label><textarea id="metaLearned" placeholder="Escribe una idea concreta que te llevas..."></textarea>
+          <label class="field" for="metaChanged">¿Qué cambió en mi forma de pensar?</label><textarea id="metaChanged" placeholder="Puede ser una duda nueva, un criterio que ahora consideras o una decisión que cambió..."></textarea>
+          <label class="field" for="metaNext">¿Qué haré diferente la próxima vez que vea un contenido parecido?</label><textarea id="metaNext" placeholder="Describe una acción concreta para futuras situaciones..."></textarea>
+        </div>
+        <div class="row section-gap"><button class="btn-secondary" onclick="showStage(4)">Atrás</button><button onclick="validateClosure()">Ver mi reflexión final</button></div>
+      </div>
+
+      <div id="summary" class="card hidden summary-only">
+        <div class="eyebrow">Mi análisis MOVEWISE</div>
+        <h2>Antes pensaba / ahora pienso</h2>
+        <div class="compare section-gap">
+          <div class="compare-box before"><small>ANTES</small><div class="big" id="sumInitialDecision"></div><p class="sub">Seguridad: <span id="sumInitialConfidence"></span>/5</p></div>
+          <div class="compare-box after"><small>DESPUÉS</small><div class="big" id="sumFinalDecision"></div><p class="sub">Seguridad: <span id="sumFinalConfidence"></span>/5</p></div>
+        </div>
+        <div id="changeMessage" class="notice"></div>
+        <div class="feedback">
+          <h3>Tu decisión está mejor fundamentada porque...</h3>
+          <ul id="learningChecklist" class="checklist"></ul>
+        </div>
+        <div class="feedback"><h3>Retroalimentación personalizada</h3><ul id="personalFeedback" class="feedback-list"></ul></div>
+        <div class="next-step"><strong>Mi próximo paso:</strong> <span id="sumNextAction"></span><p class="sub section-gap" id="sumNextActionWhy"></p></div>
+        <div class="divider"></div>
+        <p><strong>Caso:</strong> <span id="sumCase"></span></p>
+        <p class="section-gap"><strong>Emociones identificadas:</strong></p><div id="sumEmotions"></div>
+        <p class="section-gap"><strong>Qué provocó mi reacción:</strong> <span id="sumEmotionWhy"></span></p>
+        <p class="section-gap"><strong>Lo que ya sabía:</strong> <span id="sumPrior"></span></p>
+        <p class="section-gap"><strong>Lo que necesito verificar:</strong> <span id="sumMissing"></span></p>
+        <p class="section-gap"><strong>Influencias que reconocí:</strong> <span id="sumInfluences"></span></p>
+        <p class="section-gap"><strong>Cómo regulé mi respuesta:</strong> <span id="sumRegulation"></span></p>
+        <p class="section-gap"><strong>Justificación final:</strong> <span id="sumWhy"></span></p>
+        <p class="section-gap"><strong>Qué podría hacerme cambiar de opinión:</strong> <span id="sumChange"></span></p>
+        <p class="section-gap"><strong>Transferencia a otro caso:</strong> <span id="sumTransfer"></span></p>
+        <div class="meta-box"><h3>Cierre metacognitivo</h3><p><strong>Qué aprendí:</strong> <span id="sumMetaLearned"></span></p><p class="section-gap"><strong>Qué cambió en mi forma de pensar:</strong> <span id="sumMetaChanged"></span></p><p class="section-gap"><strong>Qué haré diferente la próxima vez:</strong> <span id="sumMetaNext"></span></p></div>
+        <div class="row section-gap no-print"><button class="btn-secondary" onclick="backToCases()">Analizar otro caso</button><button onclick="window.print()">Imprimir ficha</button></div>
+        <button class="section-gap no-print" onclick="downloadReflection()">Descargar ficha de reflexión (.txt)</button>
+        <div class="footer-note">La ficha puede utilizarse como evidencia de aprendizaje y comentarse posteriormente con el docente.</div>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
